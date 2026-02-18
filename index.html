@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>愛犬パズル 🧩🐕 | わんこはかぞく</title>
+<meta name="description" content="愛犬の写真でスライドパズル！何秒でクリアできるかな？">
+<meta property="og:title" content="愛犬パズル 🧩🐕 | わんこはかぞく">
+<meta property="og:description" content="愛犬の写真を撮ってパズルに挑戦！クリアすると愛犬からのメッセージが届くよ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Kosugi Maru','M PLUS Rounded 1c','Hiragino Maru Gothic Pro',sans-serif;
+  background:linear-gradient(180deg,#ffd900 0%,#fff3b0 100%);color:#4a3728;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;-webkit-appearance:none}
+.wrap{max-width:460px;margin:0 auto;padding:0 16px 60px}
+.card{background:rgba(255,255,255,0.93);border-radius:20px;border:1px solid rgba(74,55,40,0.08);padding:20px;box-shadow:0 4px 24px rgba(74,55,40,0.07)}
+.btn{border:2px solid rgba(74,55,40,0.12);border-radius:14px;background:#fff;color:#4a3728;font-weight:600;padding:14px 20px;font-size:15px;transition:all 0.15s;box-shadow:0 2px 8px rgba(74,55,40,0.05)}
+.btn:active{transform:scale(0.97)}
+.btn-accent{border-color:#e8563a;background:#e8563a;color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(232,86,58,0.3)}
+.btn-gold{border-color:#b8960c;background:linear-gradient(135deg,#e6b800,#c89400);color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(200,148,0,0.35)}
+.back-btn{background:none;border:none;color:#7a6652;font-size:14px;padding:18px 0}
+/* Camera */
+.cam-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#222;margin:0 auto}
+.cam-video{width:100%;height:100%;object-fit:cover}
+.cam-overlay{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+.cam-guide{width:80%;height:80%;border:3px dashed rgba(255,255,255,0.5);border-radius:16px}
+.shutter{width:70px;height:70px;border-radius:35px;background:#fff;border:4px solid #e8563a;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+.shutter:active{transform:translateX(-50%) scale(0.9)}
+.shutter-inner{width:54px;height:54px;border-radius:27px;background:#e8563a;margin:4px auto;transition:transform 0.1s}
+/* Puzzle */
+.puzzle-area{position:relative;width:100%;aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(74,55,40,0.15);background:#ddd;touch-action:none}
+.puzzle-tile{position:absolute;background-size:cover;background-repeat:no-repeat;cursor:pointer;transition:left 0.15s ease,top 0.15s ease;border:1px solid rgba(255,255,255,0.3);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08)}
+.puzzle-tile:active{z-index:10;box-shadow:0 4px 16px rgba(0,0,0,0.25)}
+.puzzle-tile.empty{background:none!important;border:none;box-shadow:none;cursor:default}
+/* Timer */
+.timer{font-size:36px;font-weight:900;color:#e8563a;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.timer-label{font-size:12px;color:#7a6652;text-align:center}
+.moves{font-size:14px;color:#7a6652;text-align:center;margin-top:2px}
+/* Difficulty */
+.diff-grid{display:flex;gap:10px}
+.diff-btn{flex:1;padding:16px 8px;text-align:center;border-radius:16px;border:2px solid rgba(74,55,40,0.1);background:#fff;cursor:pointer;transition:all 0.2s}
+.diff-btn.selected{border-color:#e8563a;background:#fff3e8;transform:scale(1.03)}
+.diff-btn:active{transform:scale(0.97)}
+.diff-icon{font-size:28px}
+.diff-label{font-size:14px;font-weight:700;margin-top:4px}
+.diff-desc{font-size:10px;color:#7a6652;margin-top:2px}
+/* Complete modal */
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.3s}
+.modal{max-width:380px;width:100%;text-align:center;position:relative;animation:modalIn 0.4s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:scale(0.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(80vh) rotate(720deg);opacity:0}}
+.confetti{position:fixed;top:-10px;font-size:24px;z-index:101;animation:confetti 3s ease-in forwards;pointer-events:none}
+/* Preview */
+.preview-img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 4px 16px rgba(74,55,40,0.1)}
+/* Photo select */
+.photo-option{display:flex;gap:10px;margin-top:12px}
+.photo-option button{flex:1}
+.paw-bg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ctext x='10' y='40' font-size='30' opacity='0.04'%3E🐾%3C/text%3E%3C/svg%3E");background-repeat:repeat}
+/* SNS */
+.sns-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.sns-btn{border:none;border-radius:10px;color:#fff;padding:10px 4px;font-size:11px;text-align:center;font-family:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="crop-canvas" style="display:none"></canvas>
+<input type="file" id="file-input" accept="image/*" style="display:none">
+
+<script>
+// ══════════════════════════════════════════════════════════
+// 🧩🐕 愛犬パズル — わんこはかぞく
+// ══════════════════════════════════════════════════════════
+const NASU_URL = "https://www.nasuhai.co.jp/";
+const $ = id => document.getElementById(id);
+
+// ── State ──
+let S = {
+  screen: "top",        // top|camera|preview|play|complete
+  dogName: "",
+  difficulty: "easy",   // easy|medium|hard
+  photoDataURL: null,
+  tiles: [],
+  emptyIdx: -1,
+  gridSize: 3,
+  timer: 0,
+  moves: 0,
+  running: false,
+  timerInterval: null,
+  startTime: 0,
+  bestTimes: JSON.parse(localStorage.getItem("wanko-puzzle-best")||"{}"),
+};
+
+const DIFF = {
+  easy:   { grid:3, label:"初級", icon:"🌟", desc:"3×3（9ピース）", color:"#5daa3f" },
+  medium: { grid:4, label:"中級", icon:"🔥", desc:"4×4（16ピース）", color:"#e8963a" },
+  hard:   { grid:5, label:"上級", icon:"💀", desc:"5×5（25ピース）", color:"#e8563a" },
+};
+
+// ── 愛犬メッセージ ──
+const MESSAGES = [
+  "やったね！パズル完成！🐾\nぼくの顔、ちゃんとわかった？えへへ、だいすき！",
+  "すごーい！✨\nこんなに早くできるなんて！ごほうびにナデナデしてほしいな",
+  "完成おめでとう！🎉\nぼくのこと、それだけよく見てるってことだね。うれしい！",
+  "パズル完成！🐕\nちゃんとぼくの顔覚えてくれてるんだ…じーん",
+  "わぁい！できたね！🌟\nぼくもうれしくてしっぽブンブンだよ！",
+  "クリアおめでとう！🏆\nぼくの写真、大事にしてくれてありがとね",
+  "やった〜！🐾\nあなたってやっぱりすごいね。おやつちょうだい？",
+  "完成！✨\nぼくとあなたの絆の力だね！もう1回やる？",
+  "おみごと！🎊\nぼくの顔がバラバラだったの、ちょっとおもしろかったでしょ？",
+  "できた！🐕💕\n次はもっと早くできるかな？ぼく、応援してるよ！",
+];
+const FAST_BONUS = [
+  "はやっ！！天才じゃない！？🚀",
+  "光の速さ…！もしかしてプロ？😲",
+  "ぼくが瞬きしてる間にクリアしてた…✨",
+];
+const SLOW_COMFORT = [
+  "ゆっくり楽しんでくれたんだね。ぼくうれしいよ🐾",
+  "じっくり派だね！ぼくの顔、たっぷり見てくれたんだ💕",
+  "時間なんて関係ないよ。完成が大事！🌟",
+];
+
+function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function fmtTime(ms){ const s=Math.floor(ms/1000); const m=Math.floor(s/60); return m>0?`${m}:${String(s%60).padStart(2,"0")}`:s+"."+String(Math.floor((ms%1000)/100)); }
+
+// ── パズルロジック ──
+function createPuzzle(size){
+  const total=size*size;
+  // 解ける初期配置を生成
+  let tiles=Array.from({length:total},(_,i)=>i); // 0=空
+  // Fisher-Yatesシャッフル
+  do { for(let i=total-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]];} }
+  while(!isSolvable(tiles,size));
+  return tiles;
+}
+
+function isSolvable(tiles,size){
+  let inv=0;
+  for(let i=0;i<tiles.length;i++){
+    for(let j=i+1;j<tiles.length;j++){
+      if(tiles[i]&&tiles[j]&&tiles[i]>tiles[j]) inv++;
+    }
+  }
+  if(size%2===1) return inv%2===0;
+  const emptyRow=Math.floor(tiles.indexOf(0)/size);
+  return (size-emptyRow)%2!==inv%2? true: false;
+}
+
+function isComplete(tiles){
+  for(let i=0;i<tiles.length-1;i++){ if(tiles[i]!==i+1) return false; }
+  return tiles[tiles.length-1]===0;
+}
+
+function canMove(idx,emptyIdx,size){
+  const r1=Math.floor(idx/size),c1=idx%size;
+  const r2=Math.floor(emptyIdx/size),c2=emptyIdx%size;
+  return (Math.abs(r1-r2)+Math.abs(c1-c2))===1;
+}
+
+// ── カメラ ──
+let camStream=null;
+async function startCamera(){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"environment",width:{ideal:800},height:{ideal:800}}
+    });
+    S.screen="camera"; render();
+    setTimeout(()=>{const v=$("cam-video");if(v)v.srcObject=camStream;},100);
+  }catch(e){
+    alert("カメラにアクセスできませんでした。写真を選択してください。");
+    $("file-input").click();
+  }
+}
+function stopCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+
+function capturePhoto(){
+  const v=$("cam-video");if(!v)return;
+  const canvas=$("crop-canvas");
+  const s=Math.min(v.videoWidth,v.videoHeight);
+  const sx=(v.videoWidth-s)/2, sy=(v.videoHeight-s)/2;
+  canvas.width=600;canvas.height=600;
+  const ctx=canvas.getContext("2d");
+  ctx.drawImage(v,sx,sy,s,s,0,0,600,600);
+  S.photoDataURL=canvas.toDataURL("image/jpeg",0.85);
+  stopCamera();
+  S.screen="preview";render();
+}
+
+function handleFileSelect(e){
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=$("crop-canvas");
+      const s=Math.min(img.width,img.height);
+      const sx=(img.width-s)/2,sy=(img.height-s)/2;
+      canvas.width=600;canvas.height=600;
+      canvas.getContext("2d").drawImage(img,sx,sy,s,s,0,0,600,600);
+      S.photoDataURL=canvas.toDataURL("image/jpeg",0.85);
+      S.screen="preview";render();
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── ゲーム開始 ──
+function startGame(){
+  const d=DIFF[S.difficulty];
+  S.gridSize=d.grid;
+  S.tiles=createPuzzle(d.grid);
+  S.emptyIdx=S.tiles.indexOf(0);
+  S.moves=0;
+  S.timer=0;
+  S.running=true;
+  S.startTime=Date.now();
+  S.screen="play";
+  render();
+  S.timerInterval=setInterval(()=>{
+    if(!S.running)return;
+    S.timer=Date.now()-S.startTime;
+    const el=$("timer-display");if(el)el.textContent=fmtTime(S.timer);
+    const mv=$("moves-display");if(mv)mv.textContent=S.moves+"手";
+  },100);
+}
+
+function moveTile(idx){
+  if(!S.running)return;
+  if(!canMove(idx,S.emptyIdx,S.gridSize))return;
+  [S.tiles[idx],S.tiles[S.emptyIdx]]=[S.tiles[S.emptyIdx],S.tiles[idx]];
+  S.emptyIdx=idx;
+  S.moves++;
+  renderTiles();
+  if(isComplete(S.tiles)){
+    S.running=false;
+    clearInterval(S.timerInterval);
+    const key=S.difficulty;
+    if(!S.bestTimes[key]||S.timer<S.bestTimes[key]){
+      S.bestTimes[key]=S.timer;
+      try{localStorage.setItem("wanko-puzzle-best",JSON.stringify(S.bestTimes));}catch(e){}
+    }
+    setTimeout(()=>{S.screen="complete";render();},400);
+  }
+}
+
+// ── SNS Share ──
+function shareResult(platform){
+  const d=DIFF[S.difficulty];
+  const name=S.dogName||"愛犬";
+  const text=`🧩 愛犬パズル（${d.label}・${d.desc}）\n${name}のパズルを${fmtTime(S.timer)}秒・${S.moves}手でクリア！🐕✨\n\n#わんこはかぞく #愛犬パズル #那須ハイランドパーク`;
+  const enc=encodeURIComponent(text),encUrl=encodeURIComponent(NASU_URL);
+  const links={x:`https://x.com/intent/tweet?text=${enc}&url=${encUrl}`,line:`https://social-plugins.line.me/lineit/share?url=${encUrl}&text=${enc}`,facebook:`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${enc}`};
+  if(platform==="instagram"){try{navigator.clipboard.writeText(text+"\n"+NASU_URL);}catch(e){}alert("テキストをコピーしました！Instagramに貼り付けてね");return;}
+  if(links[platform])window.open(links[platform],"_blank","noopener,noreferrer");
+}
+
+// ══════════════════════════════════════════════════════════
+// Render
+// ══════════════════════════════════════════════════════════
+function render(){
+  const app=$("app");
+  if(S.screen==="top") renderTop(app);
+  else if(S.screen==="camera") renderCamera(app);
+  else if(S.screen==="preview") renderPreview(app);
+  else if(S.screen==="play") renderPlay(app);
+  else if(S.screen==="complete") renderComplete(app);
+}
+
+// ── TOP ──
+function renderTop(app){
+  app.innerHTML=`<div class="paw-bg" style="min-height:100vh;min-height:100dvh"><div class="wrap" style="padding-top:40px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:56px;margin-bottom:4px">🧩🐕</div>
+      <h1 style="font-size:28px;font-weight:900;letter-spacing:1px">愛犬パズル</h1>
+      <div style="font-size:13px;color:#7a6652;margin-top:4px">わんこの写真でスライドパズル！</div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px;text-align:center">📸 わんこの写真を用意しよう</div>
+      <div style="font-size:12px;color:#7a6652;line-height:1.8;text-align:center;margin-bottom:14px">
+        カメラで撮影するか<br>アルバムから選んでね
+      </div>
+      <div class="photo-option">
+        <button class="btn btn-accent" style="font-size:15px" id="cam-btn">📸 撮影する</button>
+        <button class="btn" style="font-size:15px" id="album-btn">🖼️ 選ぶ</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px">🐾 わんこの名前（任意）</label>
+      <input type="text" id="name-input" value="${S.dogName}" placeholder="例：ポチ、モモ、レオ..."
+        style="width:100%;padding:12px;font-size:15px;background:#fffef5;border:2px solid #e8e0d0;border-radius:12px;color:#4a3728;outline:none;font-family:inherit;text-align:center;font-weight:600">
+      <div style="font-size:10px;color:#7a6652;margin-top:4px;text-align:center">クリア時のメッセージに使われます</div>
+    </div>
+    ${Object.keys(S.bestTimes).length>0?`<div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;text-align:center">🏆 ベストタイム</div>
+      <div style="display:flex;gap:8px;justify-content:center">${Object.entries(S.bestTimes).map(([k,v])=>{const d=DIFF[k];return`<div style="text-align:center;padding:6px 14px;background:#fffbf0;border-radius:10px;border:1px solid #f0e0b0"><div style="font-size:10px;color:#7a6652">${d?.label||k}</div><div style="font-size:18px;font-weight:800;color:#e8563a">${fmtTime(v)}</div></div>`;}).join("")}</div>
+    </div>`:""}
+    <div style="margin-top:24px;text-align:center">
+      <a href="${NASU_URL}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#7a6652;text-decoration:none">🏔️ 那須ハイランドパーク公式サイト →</a>
+    </div>
+  </div></div>`;
+  $("cam-btn").onclick=()=>startCamera();
+  $("album-btn").onclick=()=>$("file-input").click();
+  $("name-input").oninput=e=>{S.dogName=e.target.value;};
+  $("file-input").onchange=handleFileSelect;
+}
+
+// ── CAMERA ──
+function renderCamera(app){
+  app.innerHTML=`<div style="min-height:100vh;min-height:100dvh;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px">
+    <div style="color:#fff;font-size:14px;font-weight:700;margin-bottom:12px;text-align:center">🐕 わんこをフレームに入れてね</div>
+    <div class="cam-wrap" style="max-width:400px">
+      <video id="cam-video" class="cam-video" autoplay playsinline muted></video>
+      <div class="cam-overlay"><div class="cam-guide"></div></div>
+      <button class="shutter" id="shutter-btn"><div class="shutter-inner"></div></button>
+    </div>
+    <button class="back-btn" style="color:#aaa;margin-top:16px" id="cam-back-btn">← 戻る</button>
+  </div>`;
+  setTimeout(()=>{const v=$("cam-video");if(v&&camStream)v.srcObject=camStream;},50);
+  $("shutter-btn").onclick=capturePhoto;
+  $("cam-back-btn").onclick=()=>{stopCamera();S.screen="top";render();};
+}
+
+// ── PREVIEW ──
+function renderPreview(app){
+  app.innerHTML=`<div class="paw-bg" style="min-height:100vh;min-height:100dvh"><div class="wrap" style="padding-top:20px">
+    <button class="back-btn" id="prev-back">← 撮り直す</button>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:32px">📸</div>
+      <div style="font-size:18px;font-weight:800;margin-top:4px">写真OK？</div>
+    </div>
+    <img src="${S.photoDataURL}" class="preview-img" style="margin-bottom:16px">
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;text-align:center">🎯 難易度を選ぼう</div>
+      <div class="diff-grid">
+        ${Object.entries(DIFF).map(([k,d])=>`
+          <div class="diff-btn ${S.difficulty===k?"selected":""}" data-diff="${k}">
+            <div class="diff-icon">${d.icon}</div>
+            <div class="diff-label" style="color:${d.color}">${d.label}</div>
+            <div class="diff-desc">${d.desc}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+    <button class="btn btn-accent" style="width:100%;padding:18px;font-size:18px" id="start-btn">🧩 パズルスタート！</button>
+    <div class="photo-option" style="margin-top:10px">
+      <button class="btn" style="font-size:13px" id="retake-btn">📸 撮り直す</button>
+      <button class="btn" style="font-size:13px" id="reselect-btn">🖼️ 別の写真</button>
+    </div>
+  </div></div>`;
+  document.querySelectorAll(".diff-btn").forEach(el=>{
+    el.onclick=()=>{S.difficulty=el.dataset.diff;render();};
+  });
+  $("start-btn").onclick=startGame;
+  $("prev-back").onclick=()=>{S.screen="top";render();};
+  $("retake-btn").onclick=()=>startCamera();
+  $("reselect-btn").onclick=()=>$("file-input").click();
+}
+
+// ── PLAY ──
+function renderPlay(app){
+  const d=DIFF[S.difficulty];
+  app.innerHTML=`<div class="paw-bg" style="min-height:100vh;min-height:100dvh"><div class="wrap" style="padding-top:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <button class="back-btn" id="play-back" style="padding:8px 0;font-size:13px">← やめる</button>
+      <div style="display:inline-block;padding:3px 12px;border-radius:20px;background:${d.color};color:#fff;font-size:11px;font-weight:700">${d.icon} ${d.label}</div>
+      <button class="btn" style="padding:6px 12px;font-size:12px;border-radius:10px" id="hint-btn">👁 元画像</button>
+    </div>
+    <div style="text-align:center;margin-bottom:10px">
+      <div class="timer" id="timer-display">${fmtTime(S.timer)}</div>
+      <div class="moves" id="moves-display">${S.moves}手</div>
+    </div>
+    <div class="puzzle-area" id="puzzle-area"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn" style="padding:10px 24px;font-size:13px" id="shuffle-btn">🔄 シャッフルし直す</button>
+    </div>
+    <div id="hint-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:50;display:none;align-items:center;justify-content:center;padding:20px" >
+      <div style="max-width:360px;width:100%;text-align:center">
+        <img src="${S.photoDataURL}" style="width:100%;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.3)">
+        <div style="color:#fff;font-size:14px;margin-top:12px;font-weight:700">👁 元の写真</div>
+        <div style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:4px">タップで閉じる</div>
+      </div>
+    </div>
+  </div></div>`;
+  renderTiles();
+  $("play-back").onclick=()=>{S.running=false;clearInterval(S.timerInterval);S.screen="top";render();};
+  $("shuffle-btn").onclick=()=>{startGame();};
+  const hintOvl=$("hint-overlay");
+  $("hint-btn").onpointerdown=()=>{hintOvl.style.display="flex";};
+  $("hint-btn").onpointerup=()=>{hintOvl.style.display="none";};
+  $("hint-btn").onpointerleave=()=>{hintOvl.style.display="none";};
+  hintOvl.onclick=()=>{hintOvl.style.display="none";};
+}
+
+function renderTiles(){
+  const area=$("puzzle-area");if(!area)return;
+  const size=S.gridSize;
+  const areaW=area.offsetWidth;
+  const tileW=areaW/size;
+  area.innerHTML="";
+  S.tiles.forEach((val,idx)=>{
+    if(val===0){return;} // 空白はレンダリングしない
+    const row=Math.floor(idx/size), col=idx%size;
+    const srcRow=Math.floor((val-1)/size), srcCol=(val-1)%size;
+    const tile=document.createElement("div");
+    tile.className="puzzle-tile";
+    tile.style.cssText=`width:${tileW}px;height:${tileW}px;left:${col*tileW}px;top:${row*tileW}px;
+      background-image:url(${S.photoDataURL});
+      background-size:${areaW}px ${areaW}px;
+      background-position:-${srcCol*tileW}px -${srcRow*tileW}px;`;
+    tile.onclick=()=>moveTile(idx);
+    // タッチ対応
+    tile.ontouchend=(e)=>{e.preventDefault();moveTile(idx);};
+    area.appendChild(tile);
+  });
+}
+
+// ── COMPLETE ──
+function renderComplete(app){
+  const d=DIFF[S.difficulty];
+  const name=S.dogName||"わんこ";
+  const timeSec=S.timer/1000;
+  const isBest=S.bestTimes[S.difficulty]===S.timer;
+  let msg=pickRandom(MESSAGES).replace(/ぼく/g,name==="わんこ"?"ぼく":name);
+  // 速さによるボーナスメッセージ
+  const fastThreshold={easy:15,medium:60,hard:180};
+  if(timeSec<fastThreshold[S.difficulty]) msg+="\n\n"+pickRandom(FAST_BONUS);
+  else if(timeSec>fastThreshold[S.difficulty]*4) msg+="\n\n"+pickRandom(SLOW_COMFORT);
+
+  // 紙吹雪
+  const confettiHTML=Array.from({length:15},(_,i)=>{
+    const em=pickRandom(["🎉","✨","🐾","⭐","🎊","💛","🧩"]);
+    const left=5+Math.random()*90;
+    const delay=Math.random()*1.5;
+    const dur=2+Math.random()*2;
+    return`<div class="confetti" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">${em}</div>`;
+  }).join("");
+
+  app.innerHTML=`${confettiHTML}
+  <div class="modal-bg"><div class="modal">
+    <div class="card" style="padding:28px 24px">
+      <div style="font-size:48px;margin-bottom:4px">🎉</div>
+      <div style="font-size:22px;font-weight:900;margin-bottom:2px">パズル完成！</div>
+      <div style="display:inline-block;padding:3px 12px;border-radius:20px;background:${d.color};color:#fff;font-size:11px;font-weight:700;margin-bottom:12px">${d.icon} ${d.label}</div>
+      <div style="display:flex;justify-content:center;gap:16px;margin-bottom:16px">
+        <div style="text-align:center;padding:10px 18px;background:#fffbf0;border-radius:12px;border:1px solid #f0e0b0">
+          <div style="font-size:10px;color:#7a6652">⏱ タイム</div>
+          <div style="font-size:26px;font-weight:900;color:#e8563a">${fmtTime(S.timer)}</div>
+        </div>
+        <div style="text-align:center;padding:10px 18px;background:#fffbf0;border-radius:12px;border:1px solid #f0e0b0">
+          <div style="font-size:10px;color:#7a6652">🖐 手数</div>
+          <div style="font-size:26px;font-weight:900;color:#e8563a">${S.moves}</div>
+        </div>
+      </div>
+      ${isBest?'<div style="text-align:center;margin-bottom:12px"><span style="background:linear-gradient(135deg,#e6b800,#c89400);color:#fff;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700">🏆 ベストタイム更新！</span></div>':""}
+      <div style="position:relative;margin-bottom:16px">
+        <img src="${S.photoDataURL}" style="width:100%;border-radius:14px;box-shadow:0 4px 12px rgba(74,55,40,0.1)">
+      </div>
+      <div style="background:linear-gradient(135deg,#fffbf0,#fff8e0);border:2px solid #f0e0b0;border-radius:16px;padding:16px;position:relative;margin-bottom:16px">
+        <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#fff;padding:2px 12px;border-radius:10px;font-size:11px;color:#e8563a;font-weight:700;border:1px solid #f0e0b0">💌 ${name}からのメッセージ</div>
+        <div style="font-size:15px;font-weight:600;line-height:1.9;color:#4a3728;margin-top:4px;white-space:pre-line">${msg}</div>
+      </div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;text-align:center">📢 結果をシェア</div>
+      <div class="sns-grid">
+        <button class="sns-btn" style="background:#000" onclick="shareResult('x')"><div style="font-size:16px">𝕏</div>X</button>
+        <button class="sns-btn" style="background:#06C755" onclick="shareResult('line')"><div style="font-size:16px">💬</div>LINE</button>
+        <button class="sns-btn" style="background:#1877f2" onclick="shareResult('facebook')"><div style="font-size:16px">f</div>FB</button>
+        <button class="sns-btn" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)" onclick="shareResult('instagram')"><div style="font-size:16px">📷</div>Insta</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn" style="flex:1;font-size:14px" id="retry-btn">🔄 もう1回</button>
+        <button class="btn btn-accent" style="flex:1;font-size:14px" id="home-btn">🏠 トップへ</button>
+      </div>
+    </div>
+  </div></div>`;
+  $("retry-btn").onclick=startGame;
+  $("home-btn").onclick=()=>{S.screen="top";render();};
+}
+
+// ── Init ──
+window.shareResult=shareResult;
+render();
+window.addEventListener("resize",()=>{if(S.screen==="play")renderTiles();});
+</script>
+</body>
+</html>
